@@ -26,17 +26,17 @@ export function Overview() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const load = () => {
-    setLoading(true);
+  const load = (background = false) => {
+    if (!background) setLoading(true);
     overviewApi
       .get()
       .then((res) => setData(res.data.data))
-      .finally(() => setLoading(false));
+      .finally(() => { if (!background) setLoading(false); });
   };
 
   useEffect(() => {
-    load();
-    const interval = setInterval(load, 10_000);
+    load(false);
+    const interval = setInterval(() => load(true), 10_000);
     return () => clearInterval(interval);
   }, []);
 
