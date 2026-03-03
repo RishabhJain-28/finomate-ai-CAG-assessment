@@ -17,8 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { policiesApi, scansApi } from '@/lib/api';
-import type { Policy } from '@/types';
+import { policiesApi, scansApi, capabilitiesApi } from '@/lib/api';
+import type { Policy, Capabilities } from '@/types';
 
 const AWS_REGIONS = [
   'us-east-1',
@@ -42,8 +42,10 @@ interface RunScanDialogProps {
 export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDialogProps) {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[]>([]);
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
   const [policyId, setPolicyId] = useState(prefillPolicyId ?? '');
   const [region, setRegion] = useState('us-east-1');
+  const [mode, setMode] = useState<'mock' | 'real'>('mock');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,6 +53,11 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
     if (open) {
       policiesApi.list({ pageSize: 100 }).then((res) => {
         setPolicies(res.data.data);
+      });
+      capabilitiesApi.get().then((res) => {
+        setCapabilities(res.data);
+        // Reset to mock if real is no longer available
+        if (!res.data.realMode) setMode('mock');
       });
       if (prefillPolicyId) setPolicyId(prefillPolicyId);
     }
@@ -66,7 +73,7 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
     setError(null);
 
     try {
-      const res = await scansApi.create({ policyId, region, provider: 'aws', mode: 'mock' });
+      const res = await scansApi.create({ policyId, region, provider: 'aws', mode });
       const { scanRunId } = res.data;
       onOpenChange(false);
       navigate(`/scans/${scanRunId}`);
@@ -85,7 +92,7 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
         <DialogHeader>
           <DialogTitle>Run a Scan</DialogTitle>
           <DialogDescription>
-            Trigger a mock Cloud Custodian evaluation against the selected policy.
+            Trigger a Cloud Custodian evaluation against the selected policy.
           </DialogDescription>
         </DialogHeader>
 
@@ -123,10 +130,28 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
           </div>
 
           <div className="space-y-2">
-            <Label>Mode</Label>
-            <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted px-3 py-2 text-sm text-muted-foreground">
-              mock (demo — no cloud credentials required)
-            </div>
+            <Label htmlFor="mode-select">Mode</Label>
+            <Select
+              value={mode}
+              onValueChange={(v) => setMode(v as 'mock' | 'real')}
+            >
+              <SelectTrigger id="mode-select">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="mock">Mock (demo — no credentials required)</SelectItem>
+                <SelectItem value="real" disabled={!capabilities?.realMode}>
+                  Real (runs Cloud Custodian{!capabilities?.realMode ? ' — credentials not detected' : ''})
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {!capabilities?.realMode && (
+              <p className="text-xs text-muted-foreground">
+                Real mode requires <code>AWS_ACCESS_KEY_ID</code> +{' '}
+                <code>AWS_SECRET_ACCESS_KEY</code> (or <code>AWS_PROFILE</code>) in the server
+                environment. See <code>docker-compose.override.yml.example</code>.
+              </p>
+            )}
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}

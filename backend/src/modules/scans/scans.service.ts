@@ -27,6 +27,7 @@ export class ScansService {
         runScope: 'single',
         provider: dto.provider ?? 'aws',
         region: dto.region,
+        mode: dto.mode ?? 'mock',
         accountId: dto.accountId ?? null,
         status: 'QUEUED',
       },

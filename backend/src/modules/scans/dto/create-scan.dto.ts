@@ -20,8 +20,8 @@ export class CreateScanDto {
   @IsString()
   accountId?: string;
 
-  @ApiPropertyOptional({ enum: ['mock'], default: 'mock' })
+  @ApiPropertyOptional({ enum: ['mock', 'real'], default: 'mock' })
   @IsOptional()
-  @IsIn(['mock'])
+  @IsIn(['mock', 'real'])
   mode?: string = 'mock';
 }

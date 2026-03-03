@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ResourceParserService } from './resource-parser.service';
+import { CustodianExecutorService } from './custodian-executor.service';
 
 @Injectable()
 export class ScanRunnerService {
@@ -13,6 +14,7 @@ export class ScanRunnerService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly parser: ResourceParserService,
+    private readonly custodian: CustodianExecutorService,
   ) {}
 
   enqueue(scanRunId: string): void {
@@ -64,21 +66,13 @@ export class ScanRunnerService {
     const startMs = Date.now();
 
     try {
-      const mockDir =
-        process.env.MOCK_DATA_DIR ||
-        path.join(process.cwd(), '..', 'mock', 'runs');
+      let rawData: any[];
 
-      const mockFile = path.join(mockDir, `${scanRun.policy.slug}.json`);
-
-      if (!fs.existsSync(mockFile)) {
-        throw new Error(
-          `Mock data file not found at "${mockFile}". ` +
-            `Create it at mock/runs/${scanRun.policy.slug}.json to enable mock scans.`,
-        );
+      if (scanRun.mode === 'real') {
+        rawData = await this.custodian.execute(scanRun.policy.slug, scanRun.region);
+      } else {
+        rawData = this.loadMockData(scanRun.policy.slug);
       }
-
-      const rawJson = fs.readFileSync(mockFile, 'utf8');
-      const rawData: any[] = JSON.parse(rawJson);
 
       const parsed = this.parser.parseResources(rawData, {
         resourceType: scanRun.policy.resourceType,
@@ -117,6 +111,22 @@ export class ScanRunnerService {
     } catch (err) {
       await this.failScan(scanRunId, Date.now() - startMs, err.message);
     }
+  }
+
+  private loadMockData(slug: string): any[] {
+    const mockDir =
+      process.env.MOCK_DATA_DIR ||
+      path.join(process.cwd(), '..', 'mock', 'runs');
+    const mockFile = path.join(mockDir, `${slug}.json`);
+
+    if (!fs.existsSync(mockFile)) {
+      throw new Error(
+        `Mock data file not found at "${mockFile}". ` +
+          `Create it at mock/runs/${slug}.json to enable mock scans.`,
+      );
+    }
+
+    return JSON.parse(fs.readFileSync(mockFile, 'utf8'));
   }
 
   private async failScan(

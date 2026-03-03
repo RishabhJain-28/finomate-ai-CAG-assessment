@@ -53,3 +53,9 @@ export const scansApi = {
 export const overviewApi = {
   get: () => api.get('/api/overview'),
 };
+
+// ── Capabilities ──────────────────────────────────────────────────────────────
+
+export const capabilitiesApi = {
+  get: () => api.get('/api/capabilities'),
+};

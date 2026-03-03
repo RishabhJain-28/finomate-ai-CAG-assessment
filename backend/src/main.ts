@@ -35,6 +35,7 @@ async function bootstrap() {
     .addTag('Overview')
     .addTag('Policies')
     .addTag('Scans')
+    .addTag('Capabilities')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

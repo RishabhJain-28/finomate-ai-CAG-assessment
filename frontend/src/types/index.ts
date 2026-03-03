@@ -35,6 +35,7 @@ export interface ScanRun {
   provider: string;
   accountId?: string;
   region: string;
+  mode: string;
   status: ScanStatus;
   startedAt: string;
   finishedAt?: string;
@@ -77,4 +78,10 @@ export interface PaginatedResponse<T> {
 
 export interface SingleResponse<T> {
   data: T;
+}
+
+export interface Capabilities {
+  mockMode: boolean;
+  realMode: boolean;
+  awsCredentialsPresent: boolean;
 }
