@@ -1,0 +1,77 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+enum ScanStatus {
+  QUEUED
+  RUNNING
+  SUCCESS
+  FAILED
+  PARTIAL
+}
+
+model Policy {
+  id           String   @id @default(uuid())
+  slug         String   @unique
+  name         String
+  description  String?
+  provider     String   // "aws" (default), or "gcp", "azure"
+  resourceType String   // "ec2", "s3", "ebs", "rds-snapshot", etc.
+  yamlContent  String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  scanRuns ScanRun[]
+}
+
+model ScanRun {
+  id       String  @id @default(uuid())
+  policyId String?
+  policy   Policy? @relation(fields: [policyId], references: [id])
+
+  runScope      String     // "single" (MVP) | "all" (optional)
+  provider      String     // "aws"
+  accountId     String?    // optional
+  region        String
+  status        ScanStatus @default(QUEUED)
+
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  durationMs    Int?
+  resourceCount Int       @default(0)
+  errorMessage  String?
+
+  createdAt DateTime @default(now())
+
+  resources ScanResource[]
+
+  @@index([policyId, startedAt(sort: Desc)])
+  @@index([status, startedAt(sort: Desc)])
+}
+
+model ScanResource {
+  id        String  @id @default(uuid())
+  scanRunId String
+  scanRun   ScanRun @relation(fields: [scanRunId], references: [id], onDelete: Cascade)
+
+  resourceId   String
+  resourceName String?
+  resourceType String
+  region       String?
+  tags         Json?
+  metadata     Json
+
+  createdAt DateTime @default(now())
+
+  @@index([scanRunId])
+  @@index([resourceType])
+  @@index([resourceId])
+}
+// TODO: add indexes

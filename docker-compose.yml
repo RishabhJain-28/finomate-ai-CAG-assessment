@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cag_db
+      POSTGRES_USER: cag_user
+      POSTGRES_PASSWORD: cag_password
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cag_user -d cag_db']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─── Backend (NestJS) ───────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    environment:
+      DATABASE_URL: postgresql://cag_user:cag_password@db:5432/cag_db
+      POLICIES_DIR: /policies
+      MOCK_DATA_DIR: /mock/runs
+      PORT: '8080'
+      NODE_ENV: production
+    volumes:
+      - ./policies:/policies:ro
+      - ./mock:/mock:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ─── Frontend (React → nginx) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    restart: unless-stopped
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
