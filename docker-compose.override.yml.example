@@ -1,14 +1,28 @@
-# Real-mode Cloud Custodian execution
+# docker-compose.override.yml.example
 #
-# Copy this file to docker-compose.override.yml and fill in your AWS credentials
-# to enable real scan mode. docker-compose automatically merges override files.
+# The PREFERRED approach is to export env vars in your shell (or use a .env file).
+# docker-compose.yml already reads INSTALL_CUSTODIAN and all AWS_* vars automatically:
 #
-#   cp docker-compose.override.yml.example docker-compose.override.yml
-#   # edit docker-compose.override.yml with your credentials
+#   export INSTALL_CUSTODIAN=true
+#   export AWS_ACCESS_KEY_ID=AKIA...
+#   export AWS_SECRET_ACCESS_KEY=...
+#   export AWS_DEFAULT_REGION=us-east-1
 #   docker-compose up --build
 #
-# The backend will be rebuilt with Cloud Custodian installed. The Run Scan
-# dialog will then show the "real" mode option.
+# — OR — create a .env file in this directory:
+#
+#   INSTALL_CUSTODIAN=true
+#   AWS_ACCESS_KEY_ID=AKIA...
+#   AWS_SECRET_ACCESS_KEY=...
+#   AWS_DEFAULT_REGION=us-east-1
+#
+# This override file is only needed if you want to hard-code values that differ
+# from the above pattern (e.g. additional volume mounts for AWS_PROFILE).
+#
+# To use it:
+#   cp docker-compose.override.yml.example docker-compose.override.yml
+#   # edit as needed, then:
+#   docker-compose up --build
 
 services:
   backend:
@@ -19,5 +33,8 @@ services:
       AWS_ACCESS_KEY_ID: "YOUR_KEY_ID"
       AWS_SECRET_ACCESS_KEY: "YOUR_SECRET_KEY"
       AWS_DEFAULT_REGION: "us-east-1"
-      # Alternatively, use a named profile (requires ~/.aws mounted):
-      # AWS_PROFILE: "my-profile"
+    # Uncomment to use a named AWS profile (~/.aws must be readable inside the container):
+    # volumes:
+    #   - ${HOME}/.aws:/root/.aws:ro
+    # environment:
+    #   AWS_PROFILE: "my-profile"

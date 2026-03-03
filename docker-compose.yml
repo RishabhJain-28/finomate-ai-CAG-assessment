@@ -24,6 +24,10 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        # Set INSTALL_CUSTODIAN=true in your shell (or .env) to bundle c7n in the image.
+        # Requires a rebuild: docker-compose up --build
+        INSTALL_CUSTODIAN: ${INSTALL_CUSTODIAN:-false}
     restart: unless-stopped
     ports:
       - '8080:8080'
@@ -33,6 +37,13 @@ services:
       MOCK_DATA_DIR: /mock/runs
       PORT: '8080'
       NODE_ENV: production
+      # AWS credentials — leave unset for mock-only mode.
+      # Set in your shell or a .env file to enable real Cloud Custodian scans.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_PROFILE: ${AWS_PROFILE:-}
     volumes:
       - ./policies:/policies:ro
       - ./mock:/mock:ro
