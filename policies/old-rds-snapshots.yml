@@ -1,0 +1,14 @@
+policies:
+  - name: old-rds-snapshots
+    description: >
+      Find manual RDS snapshots older than 90 days. Old snapshots accumulate storage costs
+      and may represent stale backup data that no longer serves a business purpose.
+    resource: rds-snapshot
+    filters:
+      - type: value
+        key: SnapshotCreateTime
+        value: 90
+        value_type: age
+        op: greater-than
+      - SnapshotType: manual
+    actions: []

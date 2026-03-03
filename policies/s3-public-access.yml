@@ -1,0 +1,15 @@
+policies:
+  - name: s3-public-access
+    description: >
+      Report S3 buckets that have public access enabled (either via ACL or bucket policy).
+      Public buckets are a major data-exposure risk and must be reviewed by the security team.
+    resource: s3
+    filters:
+      - or:
+          - type: value
+            key: "PublicAccessBlockConfiguration.BlockPublicAcls"
+            value: false
+          - type: value
+            key: "PublicAccessBlockConfiguration.BlockPublicPolicy"
+            value: false
+    actions: []

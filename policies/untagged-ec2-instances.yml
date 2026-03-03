@@ -1,0 +1,12 @@
+policies:
+  - name: untagged-ec2-instances
+    description: >
+      Find EC2 instances missing required governance tags: Environment, Owner, and CostCenter.
+      Untagged resources make cost allocation and compliance reporting impossible.
+    resource: ec2
+    filters:
+      - or:
+          - "tag:Environment": absent
+          - "tag:Owner": absent
+          - "tag:CostCenter": absent
+    actions: []

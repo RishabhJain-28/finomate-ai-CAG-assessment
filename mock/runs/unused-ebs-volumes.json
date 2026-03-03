@@ -1,0 +1,77 @@
+[
+  {
+    "VolumeId": "vol-0a1b2c3d4e5f6a7b8",
+    "Size": 100,
+    "VolumeType": "gp2",
+    "State": "available",
+    "AvailabilityZone": "us-east-1a",
+    "CreateTime": "2023-07-10T08:12:00Z",
+    "Encrypted": false,
+    "MultiAttachEnabled": false,
+    "Iops": 300,
+    "Tags": [
+      { "Key": "Environment", "Value": "dev" },
+      { "Key": "Owner", "Value": "team-infra" }
+    ]
+  },
+  {
+    "VolumeId": "vol-0b2c3d4e5f6a7b8c9",
+    "Size": 500,
+    "VolumeType": "gp3",
+    "State": "available",
+    "AvailabilityZone": "us-east-1b",
+    "CreateTime": "2023-06-01T14:30:00Z",
+    "Encrypted": true,
+    "MultiAttachEnabled": false,
+    "Iops": 3000,
+    "Throughput": 125,
+    "Tags": [
+      { "Key": "Name", "Value": "data-processing-scratch" },
+      { "Key": "Environment", "Value": "staging" },
+      { "Key": "Owner", "Value": "team-data" },
+      { "Key": "CostCenter", "Value": "CC-1042" }
+    ]
+  },
+  {
+    "VolumeId": "vol-0c3d4e5f6a7b8c9d0",
+    "Size": 50,
+    "VolumeType": "gp2",
+    "State": "available",
+    "AvailabilityZone": "us-west-2a",
+    "CreateTime": "2023-05-15T09:00:00Z",
+    "Encrypted": false,
+    "MultiAttachEnabled": false,
+    "Iops": 150,
+    "Tags": []
+  },
+  {
+    "VolumeId": "vol-0d4e5f6a7b8c9d0e1",
+    "Size": 200,
+    "VolumeType": "io1",
+    "State": "available",
+    "AvailabilityZone": "us-east-1c",
+    "CreateTime": "2023-08-20T16:45:00Z",
+    "Encrypted": true,
+    "MultiAttachEnabled": false,
+    "Iops": 1000,
+    "Tags": [
+      { "Key": "Name", "Value": "analytics-volume-old" },
+      { "Key": "Environment", "Value": "prod" },
+      { "Key": "Owner", "Value": "team-analytics" }
+    ]
+  },
+  {
+    "VolumeId": "vol-0e5f6a7b8c9d0e1f2",
+    "Size": 20,
+    "VolumeType": "gp2",
+    "State": "available",
+    "AvailabilityZone": "eu-west-1a",
+    "CreateTime": "2023-04-02T11:20:00Z",
+    "Encrypted": false,
+    "MultiAttachEnabled": false,
+    "Iops": 100,
+    "Tags": [
+      { "Key": "Name", "Value": "temp-test-vol" }
+    ]
+  }
+]

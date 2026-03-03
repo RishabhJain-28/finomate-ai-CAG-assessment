@@ -1,0 +1,75 @@
+[
+  {
+    "InstanceId": "i-0a1b2c3d4e5f60001",
+    "InstanceType": "t3.medium",
+    "State": { "Name": "running" },
+    "LaunchTime": "2023-09-01T10:00:00Z",
+    "Region": "us-east-1",
+    "PrivateIpAddress": "10.0.1.55",
+    "PublicIpAddress": "54.210.100.1",
+    "Architecture": "x86_64",
+    "Platform": "Linux/UNIX",
+    "Tags": [
+      { "Key": "Name", "Value": "legacy-worker-01" }
+    ]
+  },
+  {
+    "InstanceId": "i-0b2c3d4e5f6a70002",
+    "InstanceType": "c5.xlarge",
+    "State": { "Name": "running" },
+    "LaunchTime": "2023-08-15T08:30:00Z",
+    "Region": "us-east-1",
+    "PrivateIpAddress": "10.0.2.100",
+    "Architecture": "x86_64",
+    "Tags": []
+  },
+  {
+    "InstanceId": "i-0c3d4e5f6a7b80003",
+    "InstanceType": "t2.micro",
+    "State": { "Name": "stopped" },
+    "LaunchTime": "2023-07-20T12:00:00Z",
+    "Region": "us-west-2",
+    "PrivateIpAddress": "172.31.10.5",
+    "Architecture": "x86_64",
+    "Tags": [
+      { "Key": "Name", "Value": "old-bastion" },
+      { "Key": "Environment", "Value": "dev" }
+    ]
+  },
+  {
+    "InstanceId": "i-0d4e5f6a7b8c90004",
+    "InstanceType": "m5.2xlarge",
+    "State": { "Name": "running" },
+    "LaunchTime": "2023-10-05T06:00:00Z",
+    "Region": "us-east-1",
+    "PrivateIpAddress": "10.0.3.200",
+    "Architecture": "x86_64",
+    "Tags": [
+      { "Key": "Name", "Value": "compute-node-04" },
+      { "Key": "Owner", "Value": "team-ml" }
+    ]
+  },
+  {
+    "InstanceId": "i-0e5f6a7b8c9d00005",
+    "InstanceType": "t3.small",
+    "State": { "Name": "running" },
+    "LaunchTime": "2023-06-12T14:15:00Z",
+    "Region": "eu-west-1",
+    "PrivateIpAddress": "10.1.0.22",
+    "Architecture": "x86_64",
+    "Tags": [
+      { "Key": "Name", "Value": "monitoring-agent" },
+      { "Key": "CostCenter", "Value": "CC-9001" }
+    ]
+  },
+  {
+    "InstanceId": "i-0f6a7b8c9d0e10006",
+    "InstanceType": "r5.large",
+    "State": { "Name": "running" },
+    "LaunchTime": "2023-11-01T00:00:00Z",
+    "Region": "us-east-1",
+    "PrivateIpAddress": "10.0.4.80",
+    "Architecture": "x86_64",
+    "Tags": []
+  }
+]

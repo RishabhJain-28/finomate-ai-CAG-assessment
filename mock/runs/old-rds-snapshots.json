@@ -1,0 +1,60 @@
+[
+  {
+    "DBSnapshotIdentifier": "rds:prod-postgres-2023-05-01-00-00",
+    "DBInstanceIdentifier": "prod-postgres",
+    "SnapshotCreateTime": "2023-05-01T00:00:00Z",
+    "Engine": "postgres",
+    "AllocatedStorage": 500,
+    "Status": "available",
+    "Port": 5432,
+    "AvailabilityZone": "us-east-1a",
+    "SnapshotType": "manual",
+    "PercentProgress": 100,
+    "StorageType": "gp2",
+    "Encrypted": true,
+    "DBSnapshotArn": "arn:aws:rds:us-east-1:123456789012:snapshot:rds:prod-postgres-2023-05-01-00-00",
+    "Region": "us-east-1",
+    "Tags": [
+      { "Key": "Environment", "Value": "prod" },
+      { "Key": "Owner", "Value": "team-dba" }
+    ]
+  },
+  {
+    "DBSnapshotIdentifier": "manual-snapshot-analytics-q1-2023",
+    "DBInstanceIdentifier": "analytics-mysql",
+    "SnapshotCreateTime": "2023-03-31T23:00:00Z",
+    "Engine": "mysql",
+    "AllocatedStorage": 200,
+    "Status": "available",
+    "Port": 3306,
+    "AvailabilityZone": "us-west-2b",
+    "SnapshotType": "manual",
+    "PercentProgress": 100,
+    "StorageType": "gp2",
+    "Encrypted": false,
+    "DBSnapshotArn": "arn:aws:rds:us-west-2:123456789012:snapshot:manual-snapshot-analytics-q1-2023",
+    "Region": "us-west-2",
+    "Tags": [
+      { "Key": "Name", "Value": "Q1-2023 Analytics Snapshot" },
+      { "Key": "Environment", "Value": "prod" },
+      { "Key": "CostCenter", "Value": "CC-2200" }
+    ]
+  },
+  {
+    "DBSnapshotIdentifier": "pre-migration-backup-legacy-app",
+    "DBInstanceIdentifier": "legacy-app-db",
+    "SnapshotCreateTime": "2023-04-10T15:30:00Z",
+    "Engine": "mariadb",
+    "AllocatedStorage": 100,
+    "Status": "available",
+    "Port": 3306,
+    "AvailabilityZone": "eu-west-1c",
+    "SnapshotType": "manual",
+    "PercentProgress": 100,
+    "StorageType": "gp2",
+    "Encrypted": false,
+    "DBSnapshotArn": "arn:aws:rds:eu-west-1:123456789012:snapshot:pre-migration-backup-legacy-app",
+    "Region": "eu-west-1",
+    "Tags": []
+  }
+]

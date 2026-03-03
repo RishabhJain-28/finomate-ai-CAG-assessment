@@ -1,0 +1,14 @@
+policies:
+  - name: unused-ebs-volumes
+    description: >
+      Find EBS volumes that have been unattached for more than 30 days.
+      These volumes incur ongoing costs without being used by any EC2 instance.
+    resource: ebs
+    filters:
+      - State: available
+      - type: value
+        key: CreateTime
+        value: 30
+        value_type: age
+        op: greater-than
+    actions: []
