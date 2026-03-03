@@ -1,0 +1,139 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ScanStatus } from '@prisma/client';
+import { PrismaService } from '../../common/prisma/prisma.service';
+import { ScanRunnerService } from './scan-runner.service';
+import { CreateScanDto } from './dto/create-scan.dto';
+import { ScanQueryDto, PaginationDto } from './dto/scan-query.dto';
+
+@Injectable()
+export class ScansService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly runner: ScanRunnerService,
+  ) {}
+
+  async create(dto: CreateScanDto): Promise<{ scanRunId: string }> {
+    const policy = await this.prisma.policy.findUnique({
+      where: { id: dto.policyId },
+    });
+
+    if (!policy) {
+      throw new NotFoundException(`Policy "${dto.policyId}" not found`);
+    }
+
+    const scanRun = await this.prisma.scanRun.create({
+      data: {
+        policyId: dto.policyId,
+        runScope: 'single',
+        provider: dto.provider ?? 'aws',
+        region: dto.region,
+        accountId: dto.accountId ?? null,
+        status: 'QUEUED',
+      },
+    });
+
+    this.runner.enqueue(scanRun.id);
+
+    return { scanRunId: scanRun.id };
+  }
+
+  async findAll(query: ScanQueryDto) {
+    const where: any = {};
+
+    if (query.policyId) where.policyId = query.policyId;
+    if (query.status) where.status = query.status as ScanStatus;
+    if (query.from || query.to) {
+      where.startedAt = {};
+      if (query.from) where.startedAt.gte = new Date(query.from);
+      if (query.to) where.startedAt.lte = new Date(query.to);
+    }
+
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const skip = (page - 1) * pageSize;
+
+    const [items, total] = await Promise.all([
+      this.prisma.scanRun.findMany({
+        where,
+        include: {
+          policy: { select: { id: true, name: true, slug: true } },
+        },
+        orderBy: { startedAt: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+      this.prisma.scanRun.count({ where }),
+    ]);
+
+    return {
+      data: items,
+      meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) },
+    };
+  }
+
+  async findOne(id: string) {
+    const scanRun = await this.prisma.scanRun.findUnique({
+      where: { id },
+      include: {
+        policy: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            resourceType: true,
+            provider: true,
+          },
+        },
+      },
+    });
+
+    if (!scanRun) throw new NotFoundException(`ScanRun "${id}" not found`);
+
+    return { data: scanRun };
+  }
+
+  async findResources(scanRunId: string, query: PaginationDto) {
+    const exists = await this.prisma.scanRun.findUnique({
+      where: { id: scanRunId },
+      select: { id: true },
+    });
+
+    if (!exists) throw new NotFoundException(`ScanRun "${scanRunId}" not found`);
+
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const skip = (page - 1) * pageSize;
+
+    const [items, total] = await Promise.all([
+      this.prisma.scanResource.findMany({
+        where: { scanRunId },
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+      }),
+      this.prisma.scanResource.count({ where: { scanRunId } }),
+    ]);
+
+    return {
+      data: items,
+      meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) },
+    };
+  }
+
+  async findResource(scanRunId: string, resourceId: string) {
+    const resource = await this.prisma.scanResource.findFirst({
+      where: { scanRunId, id: resourceId },
+      include: {
+        scanRun: {
+          include: {
+            policy: { select: { id: true, name: true, slug: true } },
+          },
+        },
+      },
+    });
+
+    if (!resource) throw new NotFoundException(`Resource "${resourceId}" not found`);
+
+    return { data: resource };
+  }
+}

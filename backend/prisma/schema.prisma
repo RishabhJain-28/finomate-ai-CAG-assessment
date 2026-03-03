@@ -74,4 +74,3 @@ model ScanResource {
   @@index([resourceType])
   @@index([resourceId])
 }
-// TODO: add indexes
