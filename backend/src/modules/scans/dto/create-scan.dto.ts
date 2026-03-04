@@ -1,5 +1,6 @@
 import { IsString, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CloudProvider, ScanMode } from '../../../common/constants';
 
 export class CreateScanDto {
   @ApiProperty({ description: 'Policy UUID to scan against' })
@@ -10,18 +11,18 @@ export class CreateScanDto {
   @IsString()
   region: string;
 
-  @ApiPropertyOptional({ example: 'aws', default: 'aws' })
+  @ApiPropertyOptional({ enum: CloudProvider, default: CloudProvider.AWS })
   @IsOptional()
-  @IsString()
-  provider?: string = 'aws';
+  @IsIn(Object.values(CloudProvider))
+  provider?: CloudProvider = CloudProvider.AWS;
 
   @ApiPropertyOptional({ example: '123456789012' })
   @IsOptional()
   @IsString()
   accountId?: string;
 
-  @ApiPropertyOptional({ enum: ['mock', 'real'], default: 'mock' })
+  @ApiPropertyOptional({ enum: ScanMode, default: ScanMode.MOCK })
   @IsOptional()
-  @IsIn(['mock', 'real'])
-  mode?: string = 'mock';
+  @IsIn(Object.values(ScanMode))
+  mode?: ScanMode = ScanMode.MOCK;
 }

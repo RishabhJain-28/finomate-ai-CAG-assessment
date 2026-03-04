@@ -6,9 +6,10 @@ import { ScanRunnerService } from './scan-runner.service';
 import { ScanReconciliationService } from './scan-reconciliation.service';
 import { ResourceParserService } from './resource-parser.service';
 import { CustodianExecutorService } from './custodian-executor.service';
+import { SCAN_QUEUE } from '../../common/constants';
 
 @Module({
-  imports: [BullModule.registerQueue({ name: 'scan-runs' })],
+  imports: [BullModule.registerQueue({ name: SCAN_QUEUE })],
   controllers: [ScansController],
   providers: [
     ScansService,

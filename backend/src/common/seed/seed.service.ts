@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { PrismaService } from '../prisma/prisma.service';
+import { ENV, CloudProvider } from '../constants';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -15,7 +16,7 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private getPoliciesDir(): string {
-    return process.env.POLICIES_DIR || path.join(process.cwd(), '..', 'policies');
+    return process.env[ENV.POLICIES_DIR] || path.join(process.cwd(), '..', 'policies');
   }
 
   private async seedPolicies() {
@@ -66,7 +67,7 @@ export class SeedService implements OnApplicationBootstrap {
             slug,
             name: policyDef.name || slug,
             description: policyDef.description?.trim() || null,
-            provider: 'aws',
+            provider: CloudProvider.AWS,
             resourceType,
             yamlContent: content,
             isActive: true,

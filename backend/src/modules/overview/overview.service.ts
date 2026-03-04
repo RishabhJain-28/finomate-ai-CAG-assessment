@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 
 @Injectable()
@@ -64,7 +65,7 @@ export class OverviewService {
         DATE_TRUNC('day', "createdAt") AS date,
         COUNT(*)::int                  AS count
       FROM "ScanRun"
-      WHERE status = 'SUCCESS'
+      WHERE status::text = ${ScanStatus.SUCCESS}
       GROUP BY DATE_TRUNC('day', "createdAt")
       ORDER BY date ASC
     `;

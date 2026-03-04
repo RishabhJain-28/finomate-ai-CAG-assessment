@@ -7,14 +7,15 @@ import { PoliciesModule } from './modules/policies/policies.module';
 import { ScansModule } from './modules/scans/scans.module';
 import { OverviewModule } from './modules/overview/overview.module';
 import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
+import { ENV, DEFAULTS } from './common/constants';
 
 @Module({
   imports: [
     ScheduleModule.forRoot(),
     BullModule.forRoot({
       connection: {
-        host: process.env.REDIS_HOST ?? 'localhost',
-        port: Number(process.env.REDIS_PORT ?? 6379),
+        host: process.env[ENV.REDIS_HOST] ?? DEFAULTS.REDIS_HOST,
+        port: Number(process.env[ENV.REDIS_PORT] ?? DEFAULTS.REDIS_PORT),
       },
     }),
     PrismaModule,

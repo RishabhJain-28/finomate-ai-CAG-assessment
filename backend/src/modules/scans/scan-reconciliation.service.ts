@@ -2,16 +2,26 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import {
+  SCAN_QUEUE,
+  SCAN_JOB_NAME,
+  BULLMQ_JOB_DEFAULTS,
+  ENV,
+  DEFAULTS,
+} from '../../common/constants';
 
 @Injectable()
 export class ScanReconciliationService {
   private readonly logger = new Logger(ScanReconciliationService.name);
-  private readonly staleMs = Number(process.env.STALE_SCAN_TIMEOUT_MS ?? 300_000);
+  private readonly staleMs = Number(
+    process.env[ENV.STALE_SCAN_TIMEOUT_MS] ?? DEFAULTS.STALE_SCAN_TIMEOUT_MS,
+  );
 
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue('scan-runs') private readonly scanQueue: Queue,
+    @InjectQueue(SCAN_QUEUE) private readonly scanQueue: Queue,
   ) {}
 
   @Cron(CronExpression.EVERY_5_MINUTES)
@@ -22,7 +32,7 @@ export class ScanReconciliationService {
 
   private async reEnqueueStuckQueued(): Promise<void> {
     const stuck = await this.prisma.scanRun.findMany({
-      where: { status: 'QUEUED' },
+      where: { status: ScanStatus.QUEUED },
       select: { id: true },
     });
 
@@ -30,13 +40,11 @@ export class ScanReconciliationService {
 
     for (const { id } of stuck) {
       await this.scanQueue.add(
-        'execute',
+        SCAN_JOB_NAME,
         { scanRunId: id },
         {
           jobId: id,
-          attempts: 1,
-          removeOnComplete: 50,
-          removeOnFail: 50,
+          ...BULLMQ_JOB_DEFAULTS,
         },
       );
       this.logger.log(`Re-enqueued stuck QUEUED scan: ${id}`);
@@ -48,11 +56,11 @@ export class ScanReconciliationService {
 
     const result = await this.prisma.scanRun.updateMany({
       where: {
-        status: 'RUNNING',
+        status: ScanStatus.RUNNING,
         startedAt: { lt: staleThreshold },
       },
       data: {
-        status: 'FAILED',
+        status: ScanStatus.FAILED,
         finishedAt: new Date(),
         errorMessage: `Scan stale: process likely crashed (no update in ${this.staleMs}ms)`,
       },

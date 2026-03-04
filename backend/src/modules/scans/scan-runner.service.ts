@@ -3,11 +3,13 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import * as fs from 'fs';
 import * as path from 'path';
+import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ResourceParserService } from './resource-parser.service';
 import { CustodianExecutorService } from './custodian-executor.service';
+import { SCAN_QUEUE, ScanMode, ENV } from '../../common/constants';
 
-@Processor('scan-runs', { concurrency: 1 })
+@Processor(SCAN_QUEUE, { concurrency: 1 })
 export class ScanRunnerService extends WorkerHost {
   private readonly logger = new Logger(ScanRunnerService.name);
 
@@ -41,7 +43,7 @@ export class ScanRunnerService extends WorkerHost {
 
     await this.prisma.scanRun.update({
       where: { id: scanRunId },
-      data: { status: 'RUNNING' },
+      data: { status: ScanStatus.RUNNING },
     });
 
     const startMs = Date.now();
@@ -49,7 +51,7 @@ export class ScanRunnerService extends WorkerHost {
     try {
       let rawData: any[];
 
-      if (scanRun.mode === 'real') {
+      if (scanRun.mode === ScanMode.REAL) {
         rawData = await this.custodian.execute(scanRun.policy.slug, scanRun.region);
       } else {
         rawData = await this.loadMockData(scanRun.policy.slug);
@@ -79,7 +81,7 @@ export class ScanRunnerService extends WorkerHost {
       await this.prisma.scanRun.update({
         where: { id: scanRunId },
         data: {
-          status: 'SUCCESS',
+          status: ScanStatus.SUCCESS,
           finishedAt: new Date(),
           durationMs,
           resourceCount: parsed.length,
@@ -90,12 +92,17 @@ export class ScanRunnerService extends WorkerHost {
         `Scan ${scanRunId} SUCCESS — ${parsed.length} resources flagged in ${durationMs}ms`,
       );
     } catch (err) {
-      await this.failScan(scanRunId, Date.now() - startMs, err.message);
+      await this.failScan(
+        scanRunId,
+        Date.now() - startMs,
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 
   private async loadMockData(slug: string): Promise<any[]> {
-    const mockDir = process.env.MOCK_DATA_DIR || path.join(process.cwd(), '..', 'mock', 'runs');
+    const mockDir =
+      process.env[ENV.MOCK_DATA_DIR] || path.join(process.cwd(), '..', 'mock', 'runs');
     const mockFile = path.join(mockDir, `${slug}.json`);
 
     if (!fs.existsSync(mockFile)) {
@@ -114,7 +121,7 @@ export class ScanRunnerService extends WorkerHost {
     await this.prisma.scanRun.update({
       where: { id: scanRunId },
       data: {
-        status: 'FAILED',
+        status: ScanStatus.FAILED,
         finishedAt: new Date(),
         durationMs,
         errorMessage: message,

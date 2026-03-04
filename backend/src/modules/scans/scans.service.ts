@@ -5,12 +5,20 @@ import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateScanDto } from './dto/create-scan.dto';
 import { ScanQueryDto, PaginationDto } from './dto/scan-query.dto';
+import {
+  SCAN_QUEUE,
+  SCAN_JOB_NAME,
+  BULLMQ_JOB_DEFAULTS,
+  CloudProvider,
+  ScanMode,
+  RunScope,
+} from '../../common/constants';
 
 @Injectable()
 export class ScansService {
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue('scan-runs') private readonly scanQueue: Queue,
+    @InjectQueue(SCAN_QUEUE) private readonly scanQueue: Queue,
   ) {}
 
   async create(dto: CreateScanDto): Promise<{ scanRunId: string }> {
@@ -25,23 +33,21 @@ export class ScansService {
     const scanRun = await this.prisma.scanRun.create({
       data: {
         policyId: dto.policyId,
-        runScope: 'single',
-        provider: dto.provider ?? 'aws',
+        runScope: RunScope.SINGLE,
+        provider: dto.provider ?? CloudProvider.AWS,
         region: dto.region,
-        mode: dto.mode ?? 'mock',
+        mode: dto.mode ?? ScanMode.MOCK,
         accountId: dto.accountId ?? null,
-        status: 'QUEUED',
+        status: ScanStatus.QUEUED,
       },
     });
 
     await this.scanQueue.add(
-      'execute',
+      SCAN_JOB_NAME,
       { scanRunId: scanRun.id },
       {
         jobId: scanRun.id,
-        attempts: 1,
-        removeOnComplete: 50,
-        removeOnFail: 50,
+        ...BULLMQ_JOB_DEFAULTS,
       },
     );
 
@@ -52,7 +58,7 @@ export class ScansService {
     const where: any = {};
 
     if (query.policyId) where.policyId = query.policyId;
-    if (query.status) where.status = query.status as ScanStatus;
+    if (query.status) where.status = query.status;
     if (query.from || query.to) {
       where.startedAt = {};
       if (query.from) where.startedAt.gte = new Date(query.from);

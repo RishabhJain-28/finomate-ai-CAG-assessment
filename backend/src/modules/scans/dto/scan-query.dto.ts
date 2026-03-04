@@ -1,6 +1,7 @@
-import { IsOptional, IsInt, Min, IsString, IsDateString } from 'class-validator';
+import { IsOptional, IsInt, Min, IsString, IsDateString, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ScanStatus } from '@prisma/client';
 
 export class ScanQueryDto {
   @ApiPropertyOptional()
@@ -8,10 +9,10 @@ export class ScanQueryDto {
   @IsString()
   policyId?: string;
 
-  @ApiPropertyOptional({ enum: ['QUEUED', 'RUNNING', 'SUCCESS', 'FAILED', 'PARTIAL'] })
+  @ApiPropertyOptional({ enum: ScanStatus })
   @IsOptional()
-  @IsString()
-  status?: string;
+  @IsEnum(ScanStatus)
+  status?: ScanStatus;
 
   @ApiPropertyOptional({ example: '2024-01-01T00:00:00Z' })
   @IsOptional()

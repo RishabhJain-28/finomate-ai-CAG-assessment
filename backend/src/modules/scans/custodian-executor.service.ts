@@ -4,14 +4,15 @@ import * as path from 'path';
 import * as os from 'os';
 import { spawn } from 'child_process';
 import * as yaml from 'js-yaml';
+import { ENV, DEFAULTS, CUSTODIAN_TMPDIR_PREFIX } from '../../common/constants';
 
 @Injectable()
 export class CustodianExecutorService {
   private readonly logger = new Logger(CustodianExecutorService.name);
-  private readonly TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+  private readonly TIMEOUT_MS = DEFAULTS.CUSTODIAN_TIMEOUT_MS;
 
   async execute(policySlug: string, region: string): Promise<any[]> {
-    const policiesDir = process.env.POLICIES_DIR || path.join(process.cwd(), '..', 'policies');
+    const policiesDir = process.env[ENV.POLICIES_DIR] || path.join(process.cwd(), '..', 'policies');
     const policyFile = path.join(policiesDir, `${policySlug}.yml`);
 
     if (!fs.existsSync(policyFile)) {
@@ -23,7 +24,7 @@ export class CustodianExecutorService {
     const parsed: any = yaml.load(yamlContent);
     const policyName: string = parsed?.policies?.[0]?.name ?? policySlug;
 
-    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'c7n-'));
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), CUSTODIAN_TMPDIR_PREFIX));
     try {
       await this.runCustodian(policyFile, outDir, region);
       return this.readResults(outDir, policyName);
