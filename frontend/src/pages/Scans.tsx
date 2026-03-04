@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Play, RefreshCw } from 'lucide-react';
@@ -37,7 +37,7 @@ export function Scans() {
   const [totalPages, setTotalPages] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const load = (p = page, s = status, background = false) => {
+  const load = useCallback((p: number, s: string, background = false) => {
     if (!background) setLoading(true);
     scansApi
       .list({ status: s === 'ALL' ? undefined : s, page: p, pageSize: 20 })
@@ -51,12 +51,12 @@ export function Scans() {
       .finally(() => {
         if (!background) setLoading(false);
       });
-  };
+  }, []);
 
   useEffect(() => {
     load(1, status);
     setPage(1);
-  }, [status]);
+  }, [status, load]);
 
   useEffect(() => {
     // Auto-refresh when any scan is running
@@ -64,7 +64,7 @@ export function Scans() {
     if (!running) return;
     const t = setTimeout(() => load(page, status, true), 2000);
     return () => clearTimeout(t);
-  }, [scans, page, status]);
+  }, [scans, page, status, load]);
 
   return (
     <div className="space-y-6">
@@ -207,7 +207,11 @@ export function Scans() {
         </div>
       )}
 
-      <RunScanDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <RunScanDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onSuccess={() => load(1, status)}
+      />
     </div>
   );
 }

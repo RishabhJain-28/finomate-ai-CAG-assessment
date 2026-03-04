@@ -59,6 +59,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: '6379'
       STALE_SCAN_TIMEOUT_MS: '300000'
+      SCAN_WORKER_CONCURRENCY: '2'
     volumes:
       - ./policies:/policies:ro
       - ./mock:/mock:ro

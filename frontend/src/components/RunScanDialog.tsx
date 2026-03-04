@@ -40,6 +40,8 @@ interface RunScanDialogProps {
   onOpenChange: (open: boolean) => void;
   prefillPolicyId?: string;
   defaultRunAll?: boolean;
+  /** Called after a successful submission. Receives the scanRunId for single scans. */
+  onSuccess?: (scanRunId?: string) => void;
 }
 
 export function RunScanDialog({
@@ -47,6 +49,7 @@ export function RunScanDialog({
   onOpenChange,
   prefillPolicyId,
   defaultRunAll = false,
+  onSuccess,
 }: RunScanDialogProps) {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[]>([]);
@@ -89,12 +92,12 @@ export function RunScanDialog({
       if (runAll) {
         await scansApi.createBatch({ runAll: true, region, provider: 'aws', mode });
         onOpenChange(false);
-        navigate('/scans');
+        if (onSuccess) onSuccess(); else navigate('/scans');
       } else {
         const res = await scansApi.create({ policyId, region, provider: 'aws', mode });
         const { scanRunId } = res.data;
         onOpenChange(false);
-        navigate(`/scans/${scanRunId}`);
+        if (onSuccess) onSuccess(scanRunId); else navigate(`/scans/${scanRunId}`);
       }
     } catch (err: unknown) {
       setError(getApiErrorMessage(err));

@@ -7,9 +7,13 @@ import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ResourceParserService } from './resource-parser.service';
 import { CustodianExecutorService } from './custodian-executor.service';
-import { SCAN_QUEUE, ScanMode, ENV } from '../../common/constants';
+import { SCAN_QUEUE, ScanMode, ENV, DEFAULTS } from '../../common/constants';
 
-@Processor(SCAN_QUEUE, { concurrency: 1 })
+const WORKER_CONCURRENCY = Number(
+  process.env[ENV.SCAN_WORKER_CONCURRENCY] ?? DEFAULTS.SCAN_WORKER_CONCURRENCY,
+);
+
+@Processor(SCAN_QUEUE, { concurrency: WORKER_CONCURRENCY })
 export class ScanRunnerService extends WorkerHost {
   private readonly logger = new Logger(ScanRunnerService.name);
 

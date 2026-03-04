@@ -10,7 +10,8 @@
 │  │              React SPA (port 3000)                      │   │
 │  │                                                         │   │
 │  │  Overview → Policies → Scans → Resources                │   │
-│  │        RunScanDialog (triggers POST /api/scans)         │   │
+│  │        RunScanDialog (single → POST /api/scans,         │   │
+│  │                       batch  → POST /api/scans/batch)   │   │
 │  └────────────────────┬────────────────────────────────────┘   │
 └───────────────────────┼─────────────────────────────────────────┘
                         │ HTTP (axios)
@@ -82,11 +83,13 @@
 
 ## Scan Pipeline
 
+### Single-policy scan
+
 ```
-User clicks "Run Scan"
+User clicks "Run Scan" (single policy)
         │
         ▼
-POST /api/scans { policyId, region, mode: "mock" }
+POST /api/scans { policyId, region, mode }
         │
         ▼
 ScansService.create()
@@ -112,6 +115,43 @@ ScansService.create()
                └─ UPDATE ScanRun { status: SUCCESS, resourceCount, durationMs }
 ```
 
+### Batch / Run-All scan
+
+```
+User clicks "Run All" (or enables "Run all policies" toggle in dialog)
+        │
+        ▼
+POST /api/scans/batch { runAll: true, region, mode }
+  — or —
+POST /api/scans/batch { policyIds: ["id1","id2",...], region, mode }
+        │
+        ▼
+ScansService.createBatch()
+  ├─ runAll=true  → SELECT Policy WHERE isActive=true → collect ids
+  │  runAll=false → use provided policyIds
+  ├─ Guard: throw 400 if no policies resolved
+  └─ Promise.all(policyIds.map(id → ScansService.create({ id, region, mode })))
+       └─ each create() INSERTs a ScanRun + enqueues a BullMQ job (idempotent)
+              │
+              ▼ (N independent jobs, processed up to SCAN_WORKER_CONCURRENCY at a time)
+        ScanRunnerService.process(job)   ← same worker pipeline as single-policy
+              └─ ... (see single-policy pipeline above)
+        │
+        ▼
+Returns { scanRunIds: string[], count: number }
+UI navigates to /scans (Scan History) to observe all N runs
+```
+
+**Key properties of batch execution:**
+
+| Property      | Detail                                                                       |
+| ------------- | ---------------------------------------------------------------------------- |
+| Parallelism   | Controlled by `SCAN_WORKER_CONCURRENCY` env var (default: 1)                 |
+| Isolation     | Each policy gets its own `ScanRun` row and BullMQ job                        |
+| Idempotency   | `jobId: scanRunId` prevents double-enqueue if batch is retried               |
+| Failure scope | One policy failing does not affect others — each job fails independently     |
+| Observability | All N runs appear in Scan History; each has its own status and resource list |
+
 ---
 
 ## Crash Recovery (Reconciliation Cron)
@@ -130,8 +170,12 @@ ScansService.create()
           WHERE status=RUNNING AND startedAt < NOW() - STALE_SCAN_TIMEOUT_MS
 ```
 
-**Env var**: `STALE_SCAN_TIMEOUT_MS` (default: `300000` — 5 minutes, matching the
-custodian CLI timeout in `CustodianExecutorService`).
+**Env vars:**
+
+| Variable                  | Default  | Purpose                                                                                      |
+| ------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `STALE_SCAN_TIMEOUT_MS`   | `300000` | Ms before a RUNNING scan is declared stale (matches custodian CLI timeout)                   |
+| `SCAN_WORKER_CONCURRENCY` | `1`      | Max parallel scan jobs processed by `ScanRunnerService` — raise to process batch runs faster |
 
 This service is the designated home for future `@Cron`-based scheduled scan triggers.
 
@@ -155,7 +199,7 @@ Policy
 ScanRun
   id            UUID PK
   policyId      FK → Policy (nullable)
-  runScope      STRING  ("single")
+  runScope      STRING  ("single" | "batch")
   provider      STRING
   accountId     STRING?
   region        STRING

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, Play, Zap } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ import { getApiErrorMessage } from '@/lib/errors';
 import type { Policy } from '@/types';
 
 export function Policies() {
+  const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -142,6 +143,7 @@ export function Policies() {
         onOpenChange={setDialogOpen}
         prefillPolicyId={prefillId}
         defaultRunAll={runAllMode}
+        onSuccess={(scanRunId) => navigate(scanRunId ? `/scans/${scanRunId}` : '/scans')}
       />
     </div>
   );

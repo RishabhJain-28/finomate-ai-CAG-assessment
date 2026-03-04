@@ -1,4 +1,8 @@
-[REF](https://docs.google.com/document/d/1QH_w51iza1_8G1J9M7aLUwtRNvVAFRFHOUDTX1qVNe4/edit?tab=t.0)
+[Ref](https://docs.google.com/document/d/1QH_w51iza1_8G1J9M7aLUwtRNvVAFRFHOUDTX1qVNe4/edit?tab=t.0)
+
+[Demo](https://drive.google.com/file/d/1GLXTmXXCcuNlYsyPD2ZQfbPxc3c8sTOd/view?usp=sharing)
+
+[Architecture](https://drive.google.com/file/d/18VE_2_hHs5AbMi8F4feBQNRpxWf8Dfiu/view?usp=sharing)
 
 # Cloud Asset Governance (CAG) — Local PoC
 

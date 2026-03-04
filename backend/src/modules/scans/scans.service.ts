@@ -110,7 +110,7 @@ export class ScansService {
         include: {
           policy: { select: { id: true, name: true, slug: true } },
         },
-        orderBy: { startedAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip,
         take: pageSize,
       }),
