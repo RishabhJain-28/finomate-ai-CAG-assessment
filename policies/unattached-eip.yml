@@ -2,8 +2,12 @@ policies:
   - name: unattached-eip
     description: >
       Find Elastic IP addresses that are allocated but not associated with any resource.
-      AWS charges for unattached EIPs; releasing them immediately reduces waste.
+      AWS charges for unattached EIPs; this flags likely waste.
+      This is scan-only (no release action).
     resource: aws.elastic-ip
     filters:
       - AssociationId: absent
+      - NetworkInterfaceId: absent
+
+      - "tag:Retain": absent
     actions: []
