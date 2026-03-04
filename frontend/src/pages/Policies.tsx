@@ -13,8 +13,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { toast } from 'sonner';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { policiesApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { Policy } from '@/types';
 
 export function Policies() {
@@ -27,6 +29,7 @@ export function Policies() {
     policiesApi
       .list({ pageSize: 100 })
       .then((res) => setPolicies(res.data.data))
+      .catch((err) => toast.error(getApiErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

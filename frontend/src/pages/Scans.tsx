@@ -21,8 +21,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from 'sonner';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { scansApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { ScanRun } from '@/types';
 
 const STATUS_OPTIONS = ['ALL', 'QUEUED', 'RUNNING', 'SUCCESS', 'FAILED', 'PARTIAL'];
@@ -35,15 +37,20 @@ export function Scans() {
   const [totalPages, setTotalPages] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const load = (p = page, s = status) => {
-    setLoading(true);
+  const load = (p = page, s = status, background = false) => {
+    if (!background) setLoading(true);
     scansApi
       .list({ status: s === 'ALL' ? undefined : s, page: p, pageSize: 20 })
       .then((res) => {
         setScans(res.data.data);
         setTotalPages(res.data.meta.totalPages);
       })
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (!background) toast.error(getApiErrorMessage(err));
+      })
+      .finally(() => {
+        if (!background) setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -55,7 +62,7 @@ export function Scans() {
     // Auto-refresh when any scan is running
     const running = scans.some((s) => s.status === 'QUEUED' || s.status === 'RUNNING');
     if (!running) return;
-    const t = setTimeout(() => load(page, status), 2000);
+    const t = setTimeout(() => load(page, status, true), 2000);
     return () => clearTimeout(t);
   }, [scans, page, status]);
 

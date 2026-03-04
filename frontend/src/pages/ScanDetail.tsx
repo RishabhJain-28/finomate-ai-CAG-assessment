@@ -14,8 +14,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { toast } from 'sonner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { scansApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { ScanRun, ScanResource, PaginatedResponse } from '@/types';
 
 export function ScanDetail() {
@@ -31,9 +33,9 @@ export function ScanDetail() {
     return scansApi.get(id).then((res) => setScan(res.data.data));
   };
 
-  const loadResources = (page = 1) => {
+  const loadResources = (page = 1, background = false) => {
     if (!id) return;
-    setResLoading(true);
+    if (!background) setResLoading(true);
     scansApi
       .getResources(id, { page, pageSize: 20 })
       .then((res) => {
@@ -41,14 +43,21 @@ export function ScanDetail() {
         setResources(d.data);
         setMeta({ total: d.meta.total, page: d.meta.page, totalPages: d.meta.totalPages });
       })
-      .finally(() => setResLoading(false));
+      .catch((err) => {
+        if (!background) toast.error(getApiErrorMessage(err));
+      })
+      .finally(() => {
+        if (!background) setResLoading(false);
+      });
   };
 
   useEffect(() => {
     if (!id) return;
-    Promise.all([scansApi.get(id).then((res) => setScan(res.data.data))]).finally(() =>
-      setLoading(false),
-    );
+    scansApi
+      .get(id)
+      .then((res) => setScan(res.data.data))
+      .catch((err) => toast.error(getApiErrorMessage(err)))
+      .finally(() => setLoading(false));
     loadResources(1);
   }, [id]);
 
@@ -57,7 +66,7 @@ export function ScanDetail() {
     if (!scan) return;
     if (scan.status !== 'QUEUED' && scan.status !== 'RUNNING') return;
     const t = setTimeout(() => {
-      loadScan()?.then(() => loadResources(meta.page));
+      loadScan()?.then(() => loadResources(meta.page, true));
     }, 2000);
     return () => clearTimeout(t);
   }, [scan]);

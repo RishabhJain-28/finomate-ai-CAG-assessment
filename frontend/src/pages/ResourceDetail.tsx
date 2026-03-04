@@ -5,8 +5,10 @@ import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { scansApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { ScanResource } from '@/types';
 
 export function ResourceDetail() {
@@ -19,6 +21,7 @@ export function ResourceDetail() {
       scansApi
         .getResource(scanId, resourceId)
         .then((res) => setResource(res.data.data))
+        .catch((err) => toast.error(getApiErrorMessage(err)))
         .finally(() => setLoading(false));
     }
   }, [scanId, resourceId]);

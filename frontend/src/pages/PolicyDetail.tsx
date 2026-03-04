@@ -16,8 +16,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { StatusBadge } from '@/components/StatusBadge';
+import { toast } from 'sonner';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { policiesApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { Policy } from '@/types';
 
 export function PolicyDetail() {
@@ -31,6 +33,7 @@ export function PolicyDetail() {
       policiesApi
         .get(id)
         .then((res) => setPolicy(res.data.data))
+        .catch((err) => toast.error(getApiErrorMessage(err)))
         .finally(() => setLoading(false));
     }
   }, [id]);

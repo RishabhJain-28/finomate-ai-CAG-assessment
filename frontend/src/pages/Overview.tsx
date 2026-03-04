@@ -24,8 +24,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { overviewApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { Overview } from '@/types';
 
 export function Overview() {
@@ -38,6 +40,9 @@ export function Overview() {
     overviewApi
       .get()
       .then((res) => setData(res.data.data))
+      .catch((err) => {
+        if (!background) toast.error(getApiErrorMessage(err));
+      })
       .finally(() => {
         if (!background) setLoading(false);
       });

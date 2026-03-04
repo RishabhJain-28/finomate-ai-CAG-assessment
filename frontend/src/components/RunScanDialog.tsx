@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { policiesApi, scansApi, capabilitiesApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { Policy, Capabilities } from '@/types';
 
 const AWS_REGIONS = [
@@ -78,12 +79,7 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
       onOpenChange(false);
       navigate(`/scans/${scanRunId}`);
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data
-          ?.message ??
-        (err as { message?: string })?.message ??
-        'Unknown error';
-      setError(String(msg));
+      setError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
