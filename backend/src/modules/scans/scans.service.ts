@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { ScanStatus } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateScanDto } from './dto/create-scan.dto';
+import { CreateBatchScanDto } from './dto/create-batch-scan.dto';
 import { ScanQueryDto, PaginationDto } from './dto/scan-query.dto';
 import {
   SCAN_QUEUE,
@@ -52,6 +53,40 @@ export class ScansService {
     );
 
     return { scanRunId: scanRun.id };
+  }
+
+  async createBatch(dto: CreateBatchScanDto): Promise<{ scanRunIds: string[]; count: number }> {
+    let policyIds: string[];
+
+    if (dto.runAll) {
+      const policies = await this.prisma.policy.findMany({
+        where: { isActive: true },
+        select: { id: true },
+      });
+      policyIds = policies.map((p) => p.id);
+    } else {
+      policyIds = dto.policyIds ?? [];
+    }
+
+    if (policyIds.length === 0) {
+      throw new BadRequestException(
+        'No policies to scan. Provide policyIds or set runAll=true with at least one active policy.',
+      );
+    }
+
+    const results = await Promise.all(
+      policyIds.map((policyId) =>
+        this.create({
+          policyId,
+          region: dto.region,
+          provider: dto.provider,
+          mode: dto.mode,
+        }),
+      ),
+    );
+
+    const scanRunIds = results.map((r) => r.scanRunId);
+    return { scanRunIds, count: scanRunIds.length };
   }
 
   async findAll(query: ScanQueryDto) {

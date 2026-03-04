@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ScansService } from './scans.service';
 import { CreateScanDto } from './dto/create-scan.dto';
+import { CreateBatchScanDto } from './dto/create-batch-scan.dto';
 import { ScanQueryDto, PaginationDto } from './dto/scan-query.dto';
 
 @ApiTags('Scans')
@@ -13,6 +14,12 @@ export class ScansController {
   @ApiOperation({ summary: 'Trigger a new scan run (mock mode by default)' })
   create(@Body() dto: CreateScanDto) {
     return this.scansService.create(dto);
+  }
+
+  @Post('batch')
+  @ApiOperation({ summary: 'Trigger scan runs for multiple (or all active) policies at once' })
+  createBatch(@Body() dto: CreateBatchScanDto) {
+    return this.scansService.createBatch(dto);
   }
 
   @Get()

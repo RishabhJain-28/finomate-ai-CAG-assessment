@@ -26,8 +26,19 @@ export interface CreateScanPayload {
   mode?: string;
 }
 
+export interface CreateBatchScanPayload {
+  policyIds?: string[];
+  runAll?: boolean;
+  region: string;
+  provider?: string;
+  mode?: string;
+}
+
 export const scansApi = {
   create: (payload: CreateScanPayload) => api.post('/api/scans', payload),
+
+  createBatch: (payload: CreateBatchScanPayload) =>
+    api.post<{ scanRunIds: string[]; count: number }>('/api/scans/batch', payload),
 
   list: (params?: {
     policyId?: string;

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
@@ -38,13 +39,20 @@ interface RunScanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   prefillPolicyId?: string;
+  defaultRunAll?: boolean;
 }
 
-export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDialogProps) {
+export function RunScanDialog({
+  open,
+  onOpenChange,
+  prefillPolicyId,
+  defaultRunAll = false,
+}: RunScanDialogProps) {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
   const [policyId, setPolicyId] = useState(prefillPolicyId ?? '');
+  const [runAll, setRunAll] = useState(defaultRunAll);
   const [region, setRegion] = useState('us-east-1');
   const [mode, setMode] = useState<'mock' | 'real'>('mock');
   const [loading, setLoading] = useState(false);
@@ -57,16 +65,20 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
       });
       capabilitiesApi.get().then((res) => {
         setCapabilities(res.data);
-        // Reset to mock if real is no longer available
         if (!res.data.realMode) setMode('mock');
       });
-      if (prefillPolicyId) setPolicyId(prefillPolicyId);
+      if (prefillPolicyId) {
+        setPolicyId(prefillPolicyId);
+        setRunAll(false);
+      } else {
+        setRunAll(defaultRunAll);
+      }
     }
-  }, [open, prefillPolicyId]);
+  }, [open, prefillPolicyId, defaultRunAll]);
 
   const handleSubmit = async () => {
-    if (!policyId || !region) {
-      setError('Please select a policy and region.');
+    if (!runAll && !policyId) {
+      setError('Please select a policy or enable "Run all policies".');
       return;
     }
 
@@ -74,10 +86,16 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
     setError(null);
 
     try {
-      const res = await scansApi.create({ policyId, region, provider: 'aws', mode });
-      const { scanRunId } = res.data;
-      onOpenChange(false);
-      navigate(`/scans/${scanRunId}`);
+      if (runAll) {
+        await scansApi.createBatch({ runAll: true, region, provider: 'aws', mode });
+        onOpenChange(false);
+        navigate('/scans');
+      } else {
+        const res = await scansApi.create({ policyId, region, provider: 'aws', mode });
+        const { scanRunId } = res.data;
+        onOpenChange(false);
+        navigate(`/scans/${scanRunId}`);
+      }
     } catch (err: unknown) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -96,11 +114,32 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
         </DialogHeader>
 
         <div className="space-y-4 py-2">
+          <div className="flex items-center justify-between rounded-lg border px-4 py-3">
+            <div>
+              <Label htmlFor="run-all-toggle" className="text-sm font-medium">
+                Run all policies
+              </Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Queues a scan for every active policy
+              </p>
+            </div>
+            <Switch
+              id="run-all-toggle"
+              checked={runAll}
+              onCheckedChange={(checked) => {
+                setRunAll(checked);
+                if (checked) setPolicyId('');
+              }}
+            />
+          </div>
+
           <div className="space-y-2">
-            <Label htmlFor="policy-select">Policy</Label>
-            <Select value={policyId} onValueChange={setPolicyId}>
+            <Label htmlFor="policy-select" className={runAll ? 'text-muted-foreground' : ''}>
+              Policy
+            </Label>
+            <Select value={policyId} onValueChange={setPolicyId} disabled={runAll}>
               <SelectTrigger id="policy-select">
-                <SelectValue placeholder="Select a policy…" />
+                <SelectValue placeholder={runAll ? 'All active policies' : 'Select a policy…'} />
               </SelectTrigger>
               <SelectContent>
                 {policies.map((p) => (
@@ -158,8 +197,8 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={loading || !policyId}>
-            {loading ? 'Starting…' : 'Run Scan'}
+          <Button onClick={handleSubmit} disabled={loading || (!runAll && !policyId)}>
+            {loading ? 'Starting…' : runAll ? `Run All (${policies.filter((p) => p.isActive).length})` : 'Run Scan'}
           </Button>
         </DialogFooter>
       </DialogContent>

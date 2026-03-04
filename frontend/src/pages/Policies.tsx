@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Play } from 'lucide-react';
+import { ChevronRight, Play, Zap } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ export function Policies() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [prefillId, setPrefillId] = useState<string | undefined>();
+  const [runAllMode, setRunAllMode] = useState(false);
 
   useEffect(() => {
     policiesApi
@@ -35,16 +36,29 @@ export function Policies() {
 
   const openRunDialog = (id: string) => {
     setPrefillId(id);
+    setRunAllMode(false);
+    setDialogOpen(true);
+  };
+
+  const openRunAllDialog = () => {
+    setPrefillId(undefined);
+    setRunAllMode(true);
     setDialogOpen(true);
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Policies</h1>
-        <p className="text-muted-foreground">
-          Cloud Custodian governance policies loaded from YAML
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Policies</h1>
+          <p className="text-muted-foreground">
+            Cloud Custodian governance policies loaded from YAML
+          </p>
+        </div>
+        <Button onClick={openRunAllDialog} disabled={loading || policies.length === 0}>
+          <Zap className="h-4 w-4 mr-2" />
+          Run All
+        </Button>
       </div>
 
       <Card>
@@ -123,7 +137,12 @@ export function Policies() {
         </CardContent>
       </Card>
 
-      <RunScanDialog open={dialogOpen} onOpenChange={setDialogOpen} prefillPolicyId={prefillId} />
+      <RunScanDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        prefillPolicyId={prefillId}
+        defaultRunAll={runAllMode}
+      />
     </div>
   );
 }
