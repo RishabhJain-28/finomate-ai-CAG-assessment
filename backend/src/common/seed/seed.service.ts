@@ -15,10 +15,7 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private getPoliciesDir(): string {
-    return (
-      process.env.POLICIES_DIR ||
-      path.join(process.cwd(), '..', 'policies')
-    );
+    return process.env.POLICIES_DIR || path.join(process.cwd(), '..', 'policies');
   }
 
   private async seedPolicies() {

@@ -78,8 +78,11 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
       onOpenChange(false);
       navigate(`/scans/${scanRunId}`);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } }; message?: string })
-        ?.response?.data?.message ?? (err as { message?: string })?.message ?? 'Unknown error';
+      const msg =
+        (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data
+          ?.message ??
+        (err as { message?: string })?.message ??
+        'Unknown error';
       setError(String(msg));
     } finally {
       setLoading(false);
@@ -131,17 +134,15 @@ export function RunScanDialog({ open, onOpenChange, prefillPolicyId }: RunScanDi
 
           <div className="space-y-2">
             <Label htmlFor="mode-select">Mode</Label>
-            <Select
-              value={mode}
-              onValueChange={(v) => setMode(v as 'mock' | 'real')}
-            >
+            <Select value={mode} onValueChange={(v) => setMode(v as 'mock' | 'real')}>
               <SelectTrigger id="mode-select">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="mock">Mock (demo — no credentials required)</SelectItem>
                 <SelectItem value="real" disabled={!capabilities?.realMode}>
-                  Real (runs Cloud Custodian{!capabilities?.realMode ? ' — credentials not detected' : ''})
+                  Real (runs Cloud Custodian
+                  {!capabilities?.realMode ? ' — credentials not detected' : ''})
                 </SelectItem>
               </SelectContent>
             </Select>

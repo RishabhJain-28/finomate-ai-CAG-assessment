@@ -11,8 +11,7 @@ export const api = axios.create({
 // ── Policies ──────────────────────────────────────────────────────────────────
 
 export const policiesApi = {
-  list: (params?: { page?: number; pageSize?: number }) =>
-    api.get('/api/policies', { params }),
+  list: (params?: { page?: number; pageSize?: number }) => api.get('/api/policies', { params }),
 
   get: (id: string) => api.get(`/api/policies/${id}`),
 };

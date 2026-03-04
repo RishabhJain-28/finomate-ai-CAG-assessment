@@ -6,7 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { StatusBadge } from '@/components/StatusBadge';
 import { scansApi } from '@/lib/api';
 import type { ScanRun, ScanResource, PaginatedResponse } from '@/types';
@@ -39,9 +46,9 @@ export function ScanDetail() {
 
   useEffect(() => {
     if (!id) return;
-    Promise.all([
-      scansApi.get(id).then((res) => setScan(res.data.data)),
-    ]).finally(() => setLoading(false));
+    Promise.all([scansApi.get(id).then((res) => setScan(res.data.data))]).finally(() =>
+      setLoading(false),
+    );
     loadResources(1);
   }, [id]);
 
@@ -82,7 +89,14 @@ export function ScanDetail() {
           </Link>
           <h1 className="text-xl font-bold tracking-tight font-mono">{scan.id.slice(0, 8)}…</h1>
         </div>
-        <Button variant="outline" size="sm" onClick={() => { loadScan(); loadResources(meta.page); }}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            loadScan();
+            loadResources(meta.page);
+          }}
+        >
           <RefreshCw className="h-4 w-4 mr-1.5" />
           Refresh
         </Button>
@@ -92,7 +106,9 @@ export function ScanDetail() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Status</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Status
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <StatusBadge status={scan.status} />
@@ -104,11 +120,16 @@ export function ScanDetail() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Policy</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Policy
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             {scan.policy ? (
-              <Link to={`/policies/${scan.policy.id}`} className="text-sm font-medium text-primary hover:underline">
+              <Link
+                to={`/policies/${scan.policy.id}`}
+                className="text-sm font-medium text-primary hover:underline"
+              >
                 {scan.policy.name}
               </Link>
             ) : (
@@ -119,7 +140,9 @@ export function ScanDetail() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Region</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Region
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <code className="text-sm">{scan.region}</code>
@@ -128,7 +151,9 @@ export function ScanDetail() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Resources Flagged</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Resources Flagged
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <span className="text-2xl font-bold">{scan.resourceCount}</span>
@@ -146,7 +171,9 @@ export function ScanDetail() {
             </div>
             <div>
               <div className="text-muted-foreground text-xs">Finished</div>
-              <div>{scan.finishedAt ? format(new Date(scan.finishedAt), 'MMM d, yyyy HH:mm:ss') : '—'}</div>
+              <div>
+                {scan.finishedAt ? format(new Date(scan.finishedAt), 'MMM d, yyyy HH:mm:ss') : '—'}
+              </div>
             </div>
             <div>
               <div className="text-muted-foreground text-xs">Duration</div>
@@ -175,7 +202,9 @@ export function ScanDetail() {
           <CardContent className="p-0">
             {resLoading && resources.length === 0 ? (
               <div className="p-6 space-y-3">
-                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10" />)}
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-10" />
+                ))}
               </div>
             ) : (
               <Table>
@@ -195,7 +224,9 @@ export function ScanDetail() {
                       <TableCell className="font-mono text-xs">{r.resourceId}</TableCell>
                       <TableCell className="text-sm">{r.resourceName ?? '—'}</TableCell>
                       <TableCell>
-                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{r.resourceType}</code>
+                        <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                          {r.resourceType}
+                        </code>
                       </TableCell>
                       <TableCell className="text-sm">{r.region ?? '—'}</TableCell>
                       <TableCell>

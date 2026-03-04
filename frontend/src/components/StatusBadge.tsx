@@ -5,7 +5,10 @@ interface StatusBadgeProps {
   status: ScanStatus;
 }
 
-const STATUS_CONFIG: Record<ScanStatus, { label: string; variant: 'success' | 'destructive' | 'warning' | 'info' | 'muted' }> = {
+const STATUS_CONFIG: Record<
+  ScanStatus,
+  { label: string; variant: 'success' | 'destructive' | 'warning' | 'info' | 'muted' }
+> = {
   SUCCESS: { label: 'Success', variant: 'success' },
   FAILED: { label: 'Failed', variant: 'destructive' },
   RUNNING: { label: 'Running', variant: 'info' },

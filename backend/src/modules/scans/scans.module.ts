@@ -8,9 +8,7 @@ import { ResourceParserService } from './resource-parser.service';
 import { CustodianExecutorService } from './custodian-executor.service';
 
 @Module({
-  imports: [
-    BullModule.registerQueue({ name: 'scan-runs' }),
-  ],
+  imports: [BullModule.registerQueue({ name: 'scan-runs' })],
   controllers: [ScansController],
   providers: [
     ScansService,

@@ -95,9 +95,7 @@ export class ScanRunnerService extends WorkerHost {
   }
 
   private async loadMockData(slug: string): Promise<any[]> {
-    const mockDir =
-      process.env.MOCK_DATA_DIR ||
-      path.join(process.cwd(), '..', 'mock', 'runs');
+    const mockDir = process.env.MOCK_DATA_DIR || path.join(process.cwd(), '..', 'mock', 'runs');
     const mockFile = path.join(mockDir, `${slug}.json`);
 
     if (!fs.existsSync(mockFile)) {
@@ -111,11 +109,7 @@ export class ScanRunnerService extends WorkerHost {
     return JSON.parse(content);
   }
 
-  private async failScan(
-    scanRunId: string,
-    durationMs: number,
-    message: string,
-  ): Promise<void> {
+  private async failScan(scanRunId: string, durationMs: number, message: string): Promise<void> {
     this.logger.error(`Scan ${scanRunId} FAILED: ${message}`);
     await this.prisma.scanRun.update({
       where: { id: scanRunId },

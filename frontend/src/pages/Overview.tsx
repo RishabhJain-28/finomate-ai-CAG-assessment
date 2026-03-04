@@ -15,7 +15,14 @@ import { format, parseISO } from 'date-fns';
 import { AlertTriangle, Activity, Play } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { overviewApi } from '@/lib/api';
@@ -31,7 +38,9 @@ export function Overview() {
     overviewApi
       .get()
       .then((res) => setData(res.data.data))
-      .finally(() => { if (!background) setLoading(false); });
+      .finally(() => {
+        if (!background) setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -45,9 +54,7 @@ export function Overview() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Overview</h1>
-          <p className="text-muted-foreground">
-            Aggregated Cloud Custodian governance results
-          </p>
+          <p className="text-muted-foreground">Aggregated Cloud Custodian governance results</p>
         </div>
         <Button onClick={() => setDialogOpen(true)}>
           <Play className="h-4 w-4 mr-2" />
@@ -85,7 +92,9 @@ export function Overview() {
                 {data?.totalFlaggedResources ?? 0}
               </div>
             )}
-            <p className="text-xs text-muted-foreground mt-1">Resources matching policy conditions</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Resources matching policy conditions
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -129,7 +138,13 @@ export function Overview() {
                       }
                     }}
                   />
-                  <Line type="monotone" dataKey="count" stroke="hsl(var(--primary))" strokeWidth={2} dot />
+                  <Line
+                    type="monotone"
+                    dataKey="count"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    dot
+                  />
                 </LineChart>
               </ResponsiveContainer>
             )}
@@ -172,7 +187,9 @@ export function Overview() {
         <CardContent>
           {loading ? (
             <div className="space-y-2">
-              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10" />)}
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-10" />
+              ))}
             </div>
           ) : (
             <Table>

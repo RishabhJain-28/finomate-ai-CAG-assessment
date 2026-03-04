@@ -5,7 +5,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { policiesApi } from '@/lib/api';
 import type { Policy } from '@/types';
@@ -32,14 +39,18 @@ export function Policies() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Policies</h1>
-        <p className="text-muted-foreground">Cloud Custodian governance policies loaded from YAML</p>
+        <p className="text-muted-foreground">
+          Cloud Custodian governance policies loaded from YAML
+        </p>
       </div>
 
       <Card>
         <CardContent className="p-0">
           {loading ? (
             <div className="p-6 space-y-3">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12" />)}
+              {[...Array(5)].map((_, i) => (
+                <Skeleton key={i} className="h-12" />
+              ))}
             </div>
           ) : (
             <Table>
@@ -89,11 +100,7 @@ export function Policies() {
                       {policy._count?.scanRuns ?? 0}
                     </TableCell>
                     <TableCell>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openRunDialog(policy.id)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => openRunDialog(policy.id)}>
                         <Play className="h-3 w-3 mr-1.5" />
                         Run Scan
                       </Button>

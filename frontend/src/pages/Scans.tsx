@@ -4,7 +4,6 @@ import { format } from 'date-fns';
 import { Play, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
@@ -13,7 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { StatusBadge } from '@/components/StatusBadge';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { scansApi } from '@/lib/api';
@@ -93,7 +99,9 @@ export function Scans() {
         <CardContent className="p-0">
           {loading ? (
             <div className="p-6 space-y-3">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12" />)}
+              {[...Array(5)].map((_, i) => (
+                <Skeleton key={i} className="h-12" />
+              ))}
             </div>
           ) : (
             <Table>
@@ -168,7 +176,10 @@ export function Scans() {
             variant="outline"
             size="sm"
             disabled={page <= 1}
-            onClick={() => { setPage(page - 1); load(page - 1, status); }}
+            onClick={() => {
+              setPage(page - 1);
+              load(page - 1, status);
+            }}
           >
             Previous
           </Button>
@@ -179,7 +190,10 @@ export function Scans() {
             variant="outline"
             size="sm"
             disabled={page >= totalPages}
-            onClick={() => { setPage(page + 1); load(page + 1, status); }}
+            onClick={() => {
+              setPage(page + 1);
+              load(page + 1, status);
+            }}
           >
             Next
           </Button>

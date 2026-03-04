@@ -35,10 +35,7 @@ export class ScansController {
 
   @Get(':scanId/resources/:resourceId')
   @ApiOperation({ summary: 'Get a single flagged resource detail' })
-  findResource(
-    @Param('scanId') scanId: string,
-    @Param('resourceId') resourceId: string,
-  ) {
+  findResource(@Param('scanId') scanId: string, @Param('resourceId') resourceId: string) {
     return this.scansService.findResource(scanId, resourceId);
   }
 }

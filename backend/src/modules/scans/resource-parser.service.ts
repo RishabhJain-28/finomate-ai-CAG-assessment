@@ -62,10 +62,7 @@ export class ResourceParserService {
     // Try AWS-style Tags array first
     const tags = resource.Tags || resource.tags;
     if (Array.isArray(tags)) {
-      const nameTag = tags.find(
-        (t: any) =>
-          (t.Key || t.key) === 'Name',
-      );
+      const nameTag = tags.find((t: any) => (t.Key || t.key) === 'Name');
       if (nameTag) return nameTag.Value || nameTag.value;
     } else if (tags && typeof tags === 'object') {
       if (tags.Name) return tags.Name;

@@ -7,7 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { StatusBadge } from '@/components/StatusBadge';
 import { RunScanDialog } from '@/components/RunScanDialog';
 import { policiesApi } from '@/lib/api';
@@ -38,9 +45,7 @@ export function PolicyDetail() {
   }
 
   if (!policy) {
-    return (
-      <div className="text-muted-foreground text-center py-16">Policy not found.</div>
-    );
+    return <div className="text-muted-foreground text-center py-16">Policy not found.</div>;
   }
 
   return (
@@ -79,9 +84,7 @@ export function PolicyDetail() {
       <Tabs defaultValue="yaml">
         <TabsList>
           <TabsTrigger value="yaml">Policy YAML</TabsTrigger>
-          <TabsTrigger value="runs">
-            Scan History ({policy.scanRuns?.length ?? 0})
-          </TabsTrigger>
+          <TabsTrigger value="runs">Scan History ({policy.scanRuns?.length ?? 0})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="yaml">
@@ -143,7 +146,7 @@ export function PolicyDetail() {
                   {(policy.scanRuns?.length ?? 0) === 0 && (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                        No scan runs yet. Click "Run Scan" to start one.
+                        No scan runs yet. Click &quot;Run Scan&quot; to start one.
                       </TableCell>
                     </TableRow>
                   )}

@@ -48,9 +48,7 @@ export class OverviewService {
     return rows.map((r) => ({ policyId: r.policyId, name: r.name, count: Number(r.count) }));
   }
 
-  private async getBreakdownByResourceType(): Promise<
-    { resourceType: string; count: number }[]
-  > {
+  private async getBreakdownByResourceType(): Promise<{ resourceType: string; count: number }[]> {
     const rows = await this.prisma.$queryRaw<any[]>`
       SELECT "resourceType", COUNT(*)::int AS count
       FROM "ScanResource"

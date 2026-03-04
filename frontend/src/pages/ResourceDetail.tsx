@@ -48,16 +48,16 @@ export function ResourceDetail() {
           <ArrowLeft className="h-3 w-3" /> Back to Scan
         </Link>
         <h1 className="text-xl font-bold tracking-tight font-mono">{resource.resourceId}</h1>
-        {resource.resourceName && (
-          <p className="text-muted-foreground">{resource.resourceName}</p>
-        )}
+        {resource.resourceName && <p className="text-muted-foreground">{resource.resourceName}</p>}
       </div>
 
       {/* Meta grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Resource Type</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Resource Type
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <code className="bg-muted px-2 py-1 rounded text-sm">{resource.resourceType}</code>
@@ -66,7 +66,9 @@ export function ResourceDetail() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Region</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Region
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <code className="text-sm">{resource.region ?? '—'}</code>
@@ -75,7 +77,9 @@ export function ResourceDetail() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Flagged At</CardTitle>
+            <CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">
+              Flagged At
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <span className="text-sm">
