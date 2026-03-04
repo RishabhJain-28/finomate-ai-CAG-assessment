@@ -1,15 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { ScanStatus } from '@prisma/client';
-import { PrismaService } from '../../common/prisma/prisma.service';
-import { ScanRunnerService } from './scan-runner.service';
-import { CreateScanDto } from './dto/create-scan.dto';
-import { ScanQueryDto, PaginationDto } from './dto/scan-query.dto';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectQueue } from "@nestjs/bullmq";
+import { Queue } from "bullmq";
+import { ScanStatus } from "@prisma/client";
+import { PrismaService } from "../../common/prisma/prisma.service";
+import { CreateScanDto } from "./dto/create-scan.dto";
+import { ScanQueryDto, PaginationDto } from "./dto/scan-query.dto";
 
 @Injectable()
 export class ScansService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly runner: ScanRunnerService,
+    @InjectQueue("scan-runs") private readonly scanQueue: Queue,
   ) {}
 
   async create(dto: CreateScanDto): Promise<{ scanRunId: string }> {
@@ -24,16 +25,25 @@ export class ScansService {
     const scanRun = await this.prisma.scanRun.create({
       data: {
         policyId: dto.policyId,
-        runScope: 'single',
-        provider: dto.provider ?? 'aws',
+        runScope: "single",
+        provider: dto.provider ?? "aws",
         region: dto.region,
-        mode: dto.mode ?? 'mock',
+        mode: dto.mode ?? "mock",
         accountId: dto.accountId ?? null,
-        status: 'QUEUED',
+        status: "QUEUED",
       },
     });
 
-    this.runner.enqueue(scanRun.id);
+    await this.scanQueue.add(
+      "execute",
+      { scanRunId: scanRun.id },
+      {
+        jobId: scanRun.id,
+        attempts: 1,
+        removeOnComplete: 50,
+        removeOnFail: 50,
+      },
+    );
 
     return { scanRunId: scanRun.id };
   }
@@ -59,7 +69,7 @@ export class ScansService {
         include: {
           policy: { select: { id: true, name: true, slug: true } },
         },
-        orderBy: { startedAt: 'desc' },
+        orderBy: { startedAt: "desc" },
         skip,
         take: pageSize,
       }),
@@ -99,7 +109,8 @@ export class ScansService {
       select: { id: true },
     });
 
-    if (!exists) throw new NotFoundException(`ScanRun "${scanRunId}" not found`);
+    if (!exists)
+      throw new NotFoundException(`ScanRun "${scanRunId}" not found`);
 
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
@@ -108,7 +119,7 @@ export class ScansService {
     const [items, total] = await Promise.all([
       this.prisma.scanResource.findMany({
         where: { scanRunId },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { createdAt: "asc" },
         skip,
         take: pageSize,
       }),
@@ -133,7 +144,8 @@ export class ScansService {
       },
     });
 
-    if (!resource) throw new NotFoundException(`Resource "${resourceId}" not found`);
+    if (!resource)
+      throw new NotFoundException(`Resource "${resourceId}" not found`);
 
     return { data: resource };
   }

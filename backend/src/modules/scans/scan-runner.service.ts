@@ -1,44 +1,26 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
+import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Job } from 'bullmq';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ResourceParserService } from './resource-parser.service';
 import { CustodianExecutorService } from './custodian-executor.service';
 
-@Injectable()
-export class ScanRunnerService {
+@Processor('scan-runs', { concurrency: 1 })
+export class ScanRunnerService extends WorkerHost {
   private readonly logger = new Logger(ScanRunnerService.name);
-  private readonly queue: string[] = [];
-  private processing = false;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly parser: ResourceParserService,
     private readonly custodian: CustodianExecutorService,
-  ) {}
-
-  enqueue(scanRunId: string): void {
-    this.queue.push(scanRunId);
-    if (!this.processing) {
-      setImmediate(() => this.processNext());
-    }
+  ) {
+    super();
   }
 
-  private async processNext(): Promise<void> {
-    if (this.queue.length === 0) {
-      this.processing = false;
-      return;
-    }
-    this.processing = true;
-    const scanRunId = this.queue.shift()!;
-
-    try {
-      await this.executeScan(scanRunId);
-    } catch (err) {
-      this.logger.error(`Unhandled error in scan ${scanRunId}: ${err.message}`);
-    }
-
-    setImmediate(() => this.processNext());
+  async process(job: Job<{ scanRunId: string }>): Promise<void> {
+    await this.executeScan(job.data.scanRunId);
   }
 
   private async executeScan(scanRunId: string): Promise<void> {
@@ -57,7 +39,6 @@ export class ScanRunnerService {
       return;
     }
 
-    // Mark RUNNING
     await this.prisma.scanRun.update({
       where: { id: scanRunId },
       data: { status: 'RUNNING' },
@@ -71,7 +52,7 @@ export class ScanRunnerService {
       if (scanRun.mode === 'real') {
         rawData = await this.custodian.execute(scanRun.policy.slug, scanRun.region);
       } else {
-        rawData = this.loadMockData(scanRun.policy.slug);
+        rawData = await this.loadMockData(scanRun.policy.slug);
       }
 
       const parsed = this.parser.parseResources(rawData, {
@@ -113,7 +94,7 @@ export class ScanRunnerService {
     }
   }
 
-  private loadMockData(slug: string): any[] {
+  private async loadMockData(slug: string): Promise<any[]> {
     const mockDir =
       process.env.MOCK_DATA_DIR ||
       path.join(process.cwd(), '..', 'mock', 'runs');
@@ -126,7 +107,8 @@ export class ScanRunnerService {
       );
     }
 
-    return JSON.parse(fs.readFileSync(mockFile, 'utf8'));
+    const content = await fs.promises.readFile(mockFile, 'utf8');
+    return JSON.parse(content);
   }
 
   private async failScan(
